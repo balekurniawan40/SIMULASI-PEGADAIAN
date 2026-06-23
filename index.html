@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PFLi Workspace - Muhammad Iqbal Kurniawan</title>
-    <!-- Menggunakan Font Awesome untuk Icon Keren -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -22,9 +21,10 @@
             background: var(--bg-color);
             color: var(--text-color);
             display: flex;
+            flex-direction: row;
         }
 
-        /* --- SIDEBAR --- */
+        /* --- SIDEBAR (DESKTOP) --- */
         .sidebar {
             width: 260px;
             background: var(--primary-color);
@@ -34,6 +34,8 @@
             left: 0;
             top: 0;
             box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease;
         }
 
         .sidebar-brand {
@@ -82,12 +84,46 @@
             border-left: 4px solid var(--secondary-color);
         }
 
+        /* --- MOBILE HEADER TOGGLE --- */
+        .mobile-header {
+            display: none;
+            background: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 1001;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .mobile-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .menu-toggle-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            margin-top: 0 !important;
+            padding: 0 !important;
+            width: auto !important;
+        }
+
         /* --- MAIN CONTENT --- */
         .main-content {
             margin-left: 260px;
             padding: 40px;
             width: calc(100% - 260px);
             box-sizing: border-box;
+            transition: all 0.3s ease;
         }
 
         .header-title {
@@ -116,7 +152,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* --- FORM & CARD STYLING --- */
+        /* --- GRID STYLING --- */
         .grid-4 {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -199,21 +235,14 @@
             border: 1px dashed #ccc;
         }
 
-        .result-card {
+        .result-card, .result-card-green {
             background: #f9fafb;
-            border-left: 4px solid var(--secondary-color);
             padding: 12px;
             margin-top: 10px;
             border-radius: 0 8px 8px 0;
         }
-
-        .result-card-green {
-            background: #f9fafb;
-            border-left: 4px solid var(--primary-color);
-            padding: 12px;
-            margin-top: 10px;
-            border-radius: 0 8px 8px 0;
-        }
+        .result-card { border-left: 4px solid var(--secondary-color); }
+        .result-card-green { border-left: 4px solid var(--primary-color); }
 
         .big-recom {
             font-size: 32px;
@@ -269,12 +298,67 @@
             font-size: 13px;
             color: #888;
         }
+
+        /* ================= MEDIA QUERIES (RESPONSIVE SYSTEM) ================= */
+        @media (max-width: 992px) {
+            body {
+                flex-direction: column;
+            }
+            .mobile-header {
+                display: flex;
+            }
+            .sidebar {
+                transform: translateX(-100%);
+                height: 100vh;
+                top: 56px;
+                width: 280px;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+                margin-top: 60px;
+            }
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            .welcome-box {
+                padding: 20px;
+            }
+            .header-title h1 {
+                font-size: 22px;
+            }
+            .big-recom {
+                font-size: 24px;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <!-- SIDEBAR NAVIGATION -->
-    <div class="sidebar">
+    <div class="mobile-header">
+        <h2>PEGADAIAN SIMULASI</h2>
+        <button class="menu-toggle-btn" onclick="toggleSidebar()">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+
+    <div class="sidebar" id="sidebarMenu">
         <div class="sidebar-brand">
             <i class="fa-solid fa-building-columns"></i> PEGADAIAN SIMULASI
         </div>
@@ -294,10 +378,8 @@
         </ul>
     </div>
 
-    <!-- MAIN CONTENT AREA -->
     <div class="main-content">
 
-        <!-- ================= PAGE: HOME ================= -->
         <div id="page-home" class="page-section active">
             <div class="welcome-box">
                 <h2>Selamat Datang di Portal Simulasi & Analisis</h2>
@@ -323,13 +405,12 @@
             </div>
         </div>
 
-        <!-- ================= PAGE: KCA REGULER ================= -->
         <div id="page-kca" class="page-section">
             <div class="header-title">
                 <h1>Simulasi Gadai Emas KCA Reguler</h1>
                 <p>Masa Tenor Standar 4 Bulan</p>
             </div>
-            <div class="card-panel" style="max-width: 550px;">
+            <div class="card-panel" style="max-width: 550px; margin: 0 auto;">
                 <label>Berat Emas (gram)</label>
                 <input type="number" id="kca-berat" placeholder="Contoh : 10">
 
@@ -358,13 +439,12 @@
             </div>
         </div>
 
-        <!-- ================= PAGE: FLEXY ================= -->
         <div id="page-flexy" class="page-section">
             <div class="header-title">
                 <h1>Simulasi Gadai Emas FLEXY</h1>
                 <p>Masa Tenor Fleksibel Berbasis 6 Bulan</p>
             </div>
-            <div class="card-panel" style="max-width: 550px;">
+            <div class="card-panel" style="max-width: 550px; margin: 0 auto;">
                 <label>Berat Emas (gram)</label>
                 <input type="number" id="flexy-berat" placeholder="Contoh : 10">
 
@@ -393,13 +473,12 @@
             </div>
         </div>
 
-        <!-- ================= PAGE: PINJAMAN MIKRO ================= -->
         <div id="page-mikro" class="page-section">
             <div class="header-title">
                 <h1>Simulasi Pinjaman Mikro</h1>
                 <p>Simulasi Berdasarkan LTV Kendaraan & Agunan Non-Emas</p>
             </div>
-            <div class="card-panel" style="max-width: 600px;">
+            <div class="card-panel" style="max-width: 600px; margin: 0 auto;">
                 <label>Jenis Barang Jaminan</label>
                 <select id="mikro-jenis">
                     <option value="0.80">Kendaraan Merk Jepang (80%)</option>
@@ -429,7 +508,6 @@
             </div>
         </div>
 
-        <!-- ================= PAGE: SMART RPC ANALYTICS ================= -->
         <div id="page-rpc" class="page-section">
             <div class="header-title">
                 <h1>SMART RPC ANALYTICS</h1>
@@ -447,19 +525,19 @@
                 <div class="card-panel">
                     <h2>Input Data Usaha</h2>
                     <label>Omzet</label>
-                    <input type="number" id="rpc-omzet">
+                    <input type="number" id="rpc-omzet" value="0">
 
                     <label>Biaya Produksi</label>
-                    <input type="number" id="rpc-biayaProduksi">
+                    <input type="number" id="rpc-biayaProduksi" value="0">
 
                     <label>Biaya Operasional</label>
-                    <input type="number" id="rpc-biayaOperasional">
+                    <input type="number" id="rpc-biayaOperasional" value="0">
 
                     <label>Tenor (bulan)</label>
                     <input type="number" id="rpc-tenor" value="24">
 
                     <label>Nilai Taksiran Agunan</label>
-                    <input type="number" id="rpc-taksiran">
+                    <input type="number" id="rpc-taksiran" value="0">
 
                     <label>LTV (%)</label>
                     <input type="number" id="rpc-ltv" value="85">
@@ -477,18 +555,19 @@
         </div>
 
         <div class="footer-text">
-            © 2026 Integrated Pegadaian Calculator Workspace - Mockup Dashboard SPA
+            © 2026 Integrated Pegadaian Calculator Workspace - Mobile Responsive Version
         </div>
     </div>
 
-    <!-- ================= JAVASCRIPT LOGIC SYSTEM ================= -->
     <script>
-        // Helper formatting Rupiah
         function rupiah(n) {
             return "Rp " + Number(n).toLocaleString('id-ID');
         }
 
-        // SPA Navigation Logic
+        function toggleSidebar() {
+            document.getElementById('sidebarMenu').classList.toggle('open');
+        }
+
         function switchPage(pageId) {
             document.querySelectorAll('.page-section').forEach(page => {
                 page.classList.remove('active');
@@ -501,6 +580,8 @@
             
             let navLi = document.getElementById('nav-' + pageId);
             if(navLi) navLi.classList.add('active');
+
+            document.getElementById('sidebarMenu').classList.remove('open');
         }
 
         // --- Koding 1: KCA REGULER LOGIC ---
@@ -575,7 +656,7 @@
             `;
         }
 
-        // --- Koding 4: SMART RPC LOGIC (Fixed Typo) ---
+        // --- Koding 4: SMART RPC LOGIC ---
         function hitungRPC(){
             let omzet = Number(document.getElementById('rpc-omzet').value);
             let produksi = Number(document.getElementById('rpc-biayaProduksi').value);
