@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Simulasi & Analisis Pegadaian</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0b5d3b; /* Hijau Pegadaian */
+            --secondary-color: #c49b0b; /* Emas */
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background: var(--primary-color);
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-brand {
+            padding: 25px 20px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            letter-spacing: 1px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+        }
+
+        .menu-category {
+            padding: 10px 25px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.6);
+            font-weight: bold;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 25px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+
+        .sidebar-menu li a i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-menu li a:hover, .sidebar-menu li.active a {
+            background: rgba(255,255,255,0.1);
+            color: var(--secondary-color);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+            box-sizing: border-box;
+        }
+
+        .header-title {
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 15px;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        /* --- PAGE / CONTENT STATE --- */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- FORM & CARD STYLING (GABUNGAN KODE LAMA) --- */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card-panel {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .card-stat {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .card-stat h3 { margin: 0 0 8px 0; font-size: 14px; color: #666; }
+        .card-stat .stat-value { font-size: 20px; font-weight: bold; color: var(--primary-color); }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            box-sizing: border-box;
+            background: #fafafa;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: #fff;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-gold { background: var(--secondary-color); }
+        .btn-gold:hover { background: #a88208; }
+        .btn-green { background: var(--primary-color); }
+        .btn-green:hover { background: #08472c; }
+
+        .hasil-box {
+            margin-top: 20px;
+            background: #fdfdfd;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px dashed #ccc;
+        }
+
+        .result-card {
+            background: #f9fafb;
+            border-left: 4px solid var(--secondary-color);
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .result-card-green {
+            background: #f9fafb;
+            border-left: 4px solid var(--primary-color);
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .big-recom {
+            font-size: 32px;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* --- DASHBOARD HOME --- */
+        .welcome-box {
+            background: linear-gradient(135deg, var(--primary-color), #148053);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .menu-shortcut {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            border: 1px solid #eee;
+        }
+
+        .menu-shortcut:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: var(--secondary-color);
+        }
+
+        .menu-shortcut i {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .shortcut-gadai i { color: var(--secondary-color); }
+        .shortcut-mikro i { color: var(--primary-color); }
+        .shortcut-eform i { color: #0275d8; }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 13px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-building-columns"></i> PEGADAIAN SIMULASI
+        </div>
+        <ul class="sidebar-menu">
+            <li class="active" id="nav-home"><a href="#" onclick="switchPage('home')"><i class="fa-solid fa-gauge"></i> Dashboard Utama</a></li>
+            
+            <div class="menu-category">Fitur Gadai</div>
+            <li id="nav-kca"><a href="#" onclick="switchPage('kca')"><i class="fa-solid fa-coins"></i> KCA Reguler (4 Bln)</a></li>
+            <li id="nav-flexy"><a href="#" onclick="switchPage('flexy')"><i class="fa-solid fa-gem"></i> FLEXY (6 Bln)</a></li>
+            
+            <div class="menu-category">Fitur Mikro</div>
+            <li id="nav-mikro"><a href="#" onclick="switchPage('mikro')"><i class="fa-solid fa-truck-ramp-box"></i> Pinjaman Mikro</a></li>
+            <li id="nav-rpc"><a href="#" onclick="switchPage('rpc')"><i class="fa-solid fa-chart-line"></i> SMART RPC Analytics</a></li>
+            
+            <div class="menu-category">Layanan</div>
+            <li><a href="https://eform.pegadaian.co.id" target="_blank"><i class="fa-solid fa-file-signature" style="color: #5cb85c;"></i> E-Forms Pegadaian</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+
+        <div id="page-home" class="page-section active">
+            <div class="welcome-box">
+                <h2>Selamat Datang di Portal Simulasi & Analisis</h2>
+                <p>Silakan pilih produk atau modul analisis di bawah ini untuk memulai simulasi perhitungan.</p>
+            </div>
+            
+            <div class="menu-grid">
+                <div class="menu-shortcut shortcut-gadai" onclick="switchPage('kca')">
+                    <i class="fa-solid fa-vault"></i>
+                    <h3>SIMULASI GADAI</h3>
+                    <p>KCA Reguler & FLEXY Emas</p>
+                </div>
+                <div class="menu-shortcut shortcut-mikro" onclick="switchPage('rpc')">
+                    <i class="fa-solid fa-calculator"></i>
+                    <h3>SIMULASI MIKRO</h3>
+                    <p>Pinjaman Mikro & SMART RPC</p>
+                </div>
+                <div class="menu-shortcut shortcut-eform" onclick="window.open('https://eform.pegadaian.co.id', '_blank')">
+                    <i class="fa-solid fa-laptop-code"></i>
+                    <h3>E-FORMS</h3>
+                    <p>Buka E-Forms Resmi Pegadaian</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-kca" class="page-section">
+            <div class="header-title">
+                <h1>Simulasi Gadai Emas KCA Reguler</h1>
+                <p>Masa Tenor Standar 4 Bulan</p>
+            </div>
+            <div class="card-panel" style="max-width: 550px;">
+                <label>Berat Emas (gram)</label>
+                <input type="number" id="kca-berat" placeholder="Contoh : 10">
+
+                <label>STL / Harga per Gram</label>
+                <input type="number" id="kca-stl" placeholder="Contoh : 1500000">
+
+                <label>Kadar Karatase</label>
+                <select id="kca-kadar">
+                    <option value="0.25">6 Karat</option>
+                    <option value="0.30">7 Karat</option>
+                    <option value="0.375">9 Karat</option>
+                    <option value="0.50">12 Karat</option>
+                    <option value="0.625">15 Karat</option>
+                    <option value="0.70">17 Karat</option>
+                    <option value="0.75">18 Karat</option>
+                    <option value="0.875">21 Karat</option>
+                    <option value="0.916">22 Karat</option>
+                    <option value="0.999">24 Karat</option>
+                </select>
+                <button class="btn-gold" onclick="hitungKCA()">Hitung Simulasi KCA</button>
+
+                <div class="hasil-box" id="kca-hasil">
+                    <h3>Hasil Simulasi</h3>
+                    <p>Silakan input data terlebih dahulu.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-flexy" class="page-section">
+            <div class="header-title">
+                <h1>Simulasi Gadai Emas FLEXY</h1>
+                <p>Masa Tenor Fleksibel Berbasis 6 Bulan</p>
+            </div>
+            <div class="card-panel" style="max-width: 550px;">
+                <label>Berat Emas (gram)</label>
+                <input type="number" id="flexy-berat" placeholder="Contoh : 10">
+
+                <label>STL / Harga per Gram</label>
+                <input type="number" id="flexy-stl" placeholder="Contoh : 1500000">
+
+                <label>Kadar Karatase</label>
+                <select id="flexy-kadar">
+                    <option value="0.25">6 Karat</option>
+                    <option value="0.30">7 Karat</option>
+                    <option value="0.375">9 Karat</option>
+                    <option value="0.50">12 Karat</option>
+                    <option value="0.625">15 Karat</option>
+                    <option value="0.70">17 Karat</option>
+                    <option value="0.75">18 Karat</option>
+                    <option value="0.875">21 Karat</option>
+                    <option value="0.916">22 Karat</option>
+                    <option value="0.999">24 Karat</option>
+                </select>
+                <button class="btn-gold" onclick="hitungFlexy()">Hitung Simulasi FLEXY</button>
+
+                <div class="hasil-box" id="flexy-hasil">
+                    <h3>Hasil Simulasi</h3>
+                    <p>Silakan input data terlebih dahulu.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-mikro" class="page-section">
+            <div class="header-title">
+                <h1>Simulasi Pinjaman Mikro</h1>
+                <p>Simulasi Berdasarkan LTV Kendaraan & Agunan Non-Emas</p>
+            </div>
+            <div class="card-panel" style="max-width: 600px;">
+                <label>Jenis Barang Jaminan</label>
+                <select id="mikro-jenis">
+                    <option value="0.80">Kendaraan Merk Jepang (80%)</option>
+                    <option value="0.75">Kendaraan Merk Korea (75%)</option>
+                    <option value="0.70">Kendaraan Merk Eropa (70%)</option>
+                    <option value="0.65">Kendaraan Merk Amerika (65%)</option>
+                    <option value="0.65">Merk China & Indonesia (65%)</option>
+                    <option value="0.60">Merk India & Malaysia (60%)</option>
+                    <option value="0.65">Pick Up / Truk (65%)</option>
+                    <option value="0.70">SHPTU / BPHTB (70%)</option>
+                    <option value="0.30">Alat Produksi (30%)</option>
+                    <option value="0.30">Persediaan (30%)</option>
+                </select>
+
+                <label>Harga Pasar / HPS</label>
+                <input type="number" id="mikro-hps" placeholder="Contoh : 150000000">
+
+                <label>Patok Taksiran (%)</label>
+                <input type="number" id="mikro-patok" value="100">
+
+                <button class="btn-green" onclick="hitungMikro()">Hitung Simulasi Mikro</button>
+
+                <div class="hasil-box" id="mikro-hasil">
+                    <h3>Hasil Simulasi</h3>
+                    <p>Silakan input data terlebih dahulu.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-rpc" class="page-section">
+            <div class="header-title">
+                <h1>SMART RPC ANALYTICS</h1>
+                <p>Credit Scoring & Repayment Capacity Dashboard</p>
+            </div>
+
+            <div class="grid-4">
+                <div class="card-stat"><h3>Omzet Usaha</h3><div id="omzetView" class="stat-value">Rp 0</div></div>
+                <div class="card-stat"><h3>Biaya Produksi</h3><div id="produksiView" class="stat-value">Rp 0</div></div>
+                <div class="card-stat"><h3>Laba Kotor</h3><div id="labaView" class="stat-value">Rp 0</div></div>
+                <div class="card-stat"><h3>Pendapatan Bersih</h3><div id="bersihView" class="stat-value">Rp 0</div></div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card-panel">
+                    <h2>Input Data Usaha</h2>
+                    <label>Omzet</label>
+                    <input type="number" id="rpc-omzet">
+
+                    <label>Biaya Produksi</label>
+                    <input type="number" id="rpc-biayaProduksi">
+
+                    <label>Biaya Operasional</label>
+                    <input type="number" id="rpc-biayaOperasional">
+
+                    <label>Tenor (bulan)</label>
+                    <input type="number" id="rpc-tenor" value="24">
+
+                    <label>Nilai Taksiran Agunan</label>
+                    <input type="number" id="rpc-taksiran">
+
+                    <label>LTV (%)</label>
+                    <input type="number" id="rpc-ltv" value="85">
+
+                    <button class="btn-green" onclick="hitungRPC()">Hitung RPC</button>
+                </div>
+
+                <div class="card-panel">
+                    <h2>Hasil Analisis Kelayakan</h2>
+                    <div id="rpc-hasil" class="hasil-box" style="border:none; background:#fafafa; padding:10px;">
+                        <p>Silakan input data usaha terlebih dahulu untuk memunculkan analisis rekomendasi plafon.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-text">
+            © 2026 Integrated Pegadaian Calculator Workspace - Mockup Dashboard SPA
+        </div>
+    </div>
+
+    <script>
+        // Helper formatting Rupiah
+        function rupiah(n) {
+            return "Rp " + Number(n).toLocaleString('id-ID');
+        }
+
+        // SPA Navigation Logic
+        function switchPage(pageId) {
+            // Sembunyikan semua halaman
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            // Nonaktifkan semua menu di sidebar
+            document.querySelectorAll('.sidebar-menu li').forEach(li => {
+                li.classList.remove('active');
+            });
+
+            // Tampilkan halaman & menu aktif
+            document.getElementById('page-' + pageId).classList.add('active');
+            
+            let navLi = document.getElementById('nav-' + pageId);
+            if(navLi) navLi.classList.add('active');
+        }
+
+        // --- Koding 1: KCA REGULER LOGIC ---
+        function hitungKCA(){
+            let berat = parseFloat(document.getElementById("kca-berat").value);
+            let stl = parseFloat(document.getElementById("kca-stl").value);
+            let kadar = parseFloat(document.getElementById("kca-kadar").value);
+
+            if(isNaN(berat) || isNaN(stl)){
+                alert("Mohon isi semua data.");
+                return;
+            }
+
+            let taksiran = berat * stl * kadar;
+            let persenUP = taksiran < 20000000 ? 92 : 93;
+            let uangPinjaman = taksiran * (persenUP / 100);
+            let persenSM = uangPinjaman < 20000000 ? 1.2 : 1.1;
+            let sewaModal = uangPinjaman * (persenSM / 100);
+
+            document.getElementById("kca-hasil").innerHTML = `
+                <h3>Hasil Simulasi KCA</h3>
+                <div class="result-card"><b>Taksiran:</b><br>${rupiah(taksiran)}</div>
+                <div class="result-card"><b>Persentase Uang Pinjaman:</b><br>${persenUP}%</div>
+                <div class="result-card"><b>Uang Pinjaman:</b><br>${rupiah(uangPinjaman)}</div>
+                <div class="result-card"><b>Persentase Sewa Modal:</b><br>${persenSM}% (Per 15 Hari)</div>
+                <div class="result-card"><b>Sewa Modal:</b><br>${rupiah(sewaModal)}</div>
+            `;
+        }
+
+        // --- Koding 2: FLEXY LOGIC ---
+        function hitungFlexy(){
+            let berat = parseFloat(document.getElementById("flexy-berat").value);
+            let stl = parseFloat(document.getElementById("flexy-stl").value);
+            let kadar = parseFloat(document.getElementById("flexy-kadar").value);
+
+            if(isNaN(berat) || isNaN(stl)){
+                alert("Mohon isi semua data.");
+                return;
+            }
+
+            let taksiran = berat * stl * kadar;
+            let uangPinjaman = taksiran * 0.90;
+            let sewaModal = uangPinjaman * 0.0007; // 0.07% Harian
+
+            document.getElementById("flexy-hasil").innerHTML = `
+                <h3>Hasil Simulasi FLEXY</h3>
+                <div class="result-card"><b>Taksiran:</b><br>${rupiah(taksiran)}</div>
+                <div class="result-card"><b>Uang Pinjaman (90%):</b><br>${rupiah(uangPinjaman)}</div>
+                <div class="result-card"><b>Sewa Modal (0.07% Harian):</b><br>${rupiah(sewaModal)} / hari</div>
+            `;
+        }
+
+        // --- Koding 3: PINJAMAN MIKRO LOGIC ---
+        function hitungMikro(){
+            let hps = parseFloat(document.getElementById('mikro-hps').value);
+            let patok = parseFloat(document.getElementById('mikro-patok').value);
+            let ltv = parseFloat(document.getElementById('mikro-jenis').value);
+
+            if(isNaN(hps) || isNaN(patok)){
+                alert('Mohon isi semua data.');
+                return;
+            }
+
+            let taksiran = hps * (patok / 100);
+            let up = taksiran * ltv;
+
+            document.getElementById('mikro-hasil').innerHTML = `
+                <h3>Hasil Simulasi Mikro</h3>
+                <div class="result-card-green"><b>Taksiran Agunan:</b><br>${rupiah(taksiran)}</div>
+                <div class="result-card-green"><b>LTV (Loan to Value):</b><br>${(ltv * 100)}%</div>
+                <div class="result-card-green"><b>Uang Pinjaman Maksimal:</b><br>${rupiah(up)}</div>
+            `;
+        }
+
+        // --- Koding 4: SMART RPC LOGIC ---
+        function hitungRPC(){
+            let omzet = Number(document.getElementById('rpc-omzet').value);
+            let produksi = Number(document.getElementById('rpc-biayaProduksi').value);
+            let operasional = Number(document.getElementById('rpc-biayaOperasional').value);
+            let tenor = Number(document.getElementById('rpc-tenor').value);
+            let taksiran = Number(document.getElementById('rpc-taksiran').value);
+            let ltv = Number(document.getElementById('rpc-ltv').value);
+
+            let labaKotor = omzet - produksi;
+            let pendapatanBersih = labaKotor - operasional;
+            let rpc = pendapatanBersih * 0.75;
+
+            let plafonRPC = rpc * tenor;
+            let plafonAgunan = taksiran * (ltv/100);
+            let rekomendasi = Math.min(plafonRPC, plafonAgunan);
+
+            // Update panel status atas
+            document.getElementById('omzetView').innerHTML = rupiah(omzet);
+            document.getElementById('produksiView').innerHTML = rupiah(produksi);
+            document.getElementById('labaView').innerHTML = rupiah(labaKotor);
+            document.getElementById('bersihView').innerHTML = rupiah(pendapatanBersih);
+
+            // Update output analisis detail
+            document.getElementById('rpc-hasil').innerHTML = `
+                <p><b>Laba Kotor:</b> ${rupiah(labaKotor)}</p>
+                <p><b>Pendapatan Bersih:</b> ${rupiah(pendapatanBersih)}</p>
+                <p><b>RPC Cap (75%):</b> ${rupiah(rpc)} / bulan</p>
+                <hr style="border:1px dashed #ddd">
+                <p><b>Plafon Berdasarkan Kemampuan (RPC):</b> ${rupiah(plafonRPC)}</p>
+                <p><b>Plafon Berdasarkan Batas Agunan (LTV):</b> ${rupiah(plafonAgunan)}</p>
+                <hr style="border:1px solid #ccc">
+                <p style="margin-bottom:2px;"><b>Rekomendasi Plafon Maksimal:</b></p>
+                <div class="big-recom">${rupiah(rekommendasi)}</div>
+            `;
+        }
+    </script>
+</body>
+</html>
