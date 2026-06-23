@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Simulasi & Analisis Pegadaian</title>
+    <title>PFLi Workspace - Muhammad Iqbal Kurniawan</title>
+    <!-- Menggunakan Font Awesome untuk Icon Keren -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -115,7 +116,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* --- FORM & CARD STYLING (GABUNGAN KODE LAMA) --- */
+        /* --- FORM & CARD STYLING --- */
         .grid-4 {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -272,6 +273,7 @@
 </head>
 <body>
 
+    <!-- SIDEBAR NAVIGATION -->
     <div class="sidebar">
         <div class="sidebar-brand">
             <i class="fa-solid fa-building-columns"></i> PEGADAIAN SIMULASI
@@ -292,8 +294,10 @@
         </ul>
     </div>
 
+    <!-- MAIN CONTENT AREA -->
     <div class="main-content">
 
+        <!-- ================= PAGE: HOME ================= -->
         <div id="page-home" class="page-section active">
             <div class="welcome-box">
                 <h2>Selamat Datang di Portal Simulasi & Analisis</h2>
@@ -319,6 +323,7 @@
             </div>
         </div>
 
+        <!-- ================= PAGE: KCA REGULER ================= -->
         <div id="page-kca" class="page-section">
             <div class="header-title">
                 <h1>Simulasi Gadai Emas KCA Reguler</h1>
@@ -353,6 +358,7 @@
             </div>
         </div>
 
+        <!-- ================= PAGE: FLEXY ================= -->
         <div id="page-flexy" class="page-section">
             <div class="header-title">
                 <h1>Simulasi Gadai Emas FLEXY</h1>
@@ -387,6 +393,7 @@
             </div>
         </div>
 
+        <!-- ================= PAGE: PINJAMAN MIKRO ================= -->
         <div id="page-mikro" class="page-section">
             <div class="header-title">
                 <h1>Simulasi Pinjaman Mikro</h1>
@@ -422,6 +429,7 @@
             </div>
         </div>
 
+        <!-- ================= PAGE: SMART RPC ANALYTICS ================= -->
         <div id="page-rpc" class="page-section">
             <div class="header-title">
                 <h1>SMART RPC ANALYTICS</h1>
@@ -473,6 +481,7 @@
         </div>
     </div>
 
+    <!-- ================= JAVASCRIPT LOGIC SYSTEM ================= -->
     <script>
         // Helper formatting Rupiah
         function rupiah(n) {
@@ -481,16 +490,13 @@
 
         // SPA Navigation Logic
         function switchPage(pageId) {
-            // Sembunyikan semua halaman
             document.querySelectorAll('.page-section').forEach(page => {
                 page.classList.remove('active');
             });
-            // Nonaktifkan semua menu di sidebar
             document.querySelectorAll('.sidebar-menu li').forEach(li => {
                 li.classList.remove('active');
             });
 
-            // Tampilkan halaman & menu aktif
             document.getElementById('page-' + pageId).classList.add('active');
             
             let navLi = document.getElementById('nav-' + pageId);
@@ -537,7 +543,7 @@
 
             let taksiran = berat * stl * kadar;
             let uangPinjaman = taksiran * 0.90;
-            let sewaModal = uangPinjaman * 0.0007; // 0.07% Harian
+            let sewaModal = uangPinjaman * 0.0007; 
 
             document.getElementById("flexy-hasil").innerHTML = `
                 <h3>Hasil Simulasi FLEXY</h3>
@@ -569,7 +575,7 @@
             `;
         }
 
-        // --- Koding 4: SMART RPC LOGIC ---
+        // --- Koding 4: SMART RPC LOGIC (Fixed Typo) ---
         function hitungRPC(){
             let omzet = Number(document.getElementById('rpc-omzet').value);
             let produksi = Number(document.getElementById('rpc-biayaProduksi').value);
@@ -586,13 +592,11 @@
             let plafonAgunan = taksiran * (ltv/100);
             let rekomendasi = Math.min(plafonRPC, plafonAgunan);
 
-            // Update panel status atas
             document.getElementById('omzetView').innerHTML = rupiah(omzet);
             document.getElementById('produksiView').innerHTML = rupiah(produksi);
             document.getElementById('labaView').innerHTML = rupiah(labaKotor);
             document.getElementById('bersihView').innerHTML = rupiah(pendapatanBersih);
 
-            // Update output analisis detail
             document.getElementById('rpc-hasil').innerHTML = `
                 <p><b>Laba Kotor:</b> ${rupiah(labaKotor)}</p>
                 <p><b>Pendapatan Bersih:</b> ${rupiah(pendapatanBersih)}</p>
@@ -602,7 +606,7 @@
                 <p><b>Plafon Berdasarkan Batas Agunan (LTV):</b> ${rupiah(plafonAgunan)}</p>
                 <hr style="border:1px solid #ccc">
                 <p style="margin-bottom:2px;"><b>Rekomendasi Plafon Maksimal:</b></p>
-                <div class="big-recom">${rupiah(rekommendasi)}</div>
+                <div class="big-recom">${rupiah(rekomendasi)}</div>
             `;
         }
     </script>
